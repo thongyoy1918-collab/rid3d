@@ -593,7 +593,7 @@ const scene = new THREE.Scene();
 scene.background = new THREE.Color('#eef1f4');
 scene.fog = new THREE.Fog('#eef1f4', 420, 980);
 const camera = new THREE.PerspectiveCamera(36, 1, 0.5, 3000);
-const HOME = { pos: [-150, 98, 168], tgt: [10, 9, 6] };
+const HOME = { pos: [52, 62, 90], tgt: [6, 8, -2] };   // มุมเริ่มต้น: มองเฉียงจากท้ายน้ำฝั่งขวา เห็นห้องเครื่องกว้าน สันฝาย แอ่งน้ำนิ่ง
 // ฉากเปิด: ไกลด้านเหนือน้ำ → ซูมเข้า → หมุนขวาไปท้ายน้ำ → เข้าทัวร์
 const INTRO_A = { pos: [-430, 95, 35], tgt: [0, 10, 0] }, INTRO_B = { pos: [-95, 55, 0], tgt: [5, 8, -2] }, INTRO_END = { pos: [72, 48, 72], tgt: [0, 8, -6] };
 let INTRO = null;
@@ -1461,7 +1461,7 @@ function setMusic(mode) {
 function soundBtn() { const on = AU.ctx && !AU.muted && AU.mode !== 'off'; const b = $('tSound'); b.classList.toggle('on', !!on); b.innerHTML = `<i data-ic="${on ? 'sound' : 'mute'}">${IC(on ? 'sound' : 'mute')}</i><span>เพลง</span>`; }
 function toggleSound() {
   auInit(); AU.ctx.resume?.();
-  const playing = !AU.muted && AU.mode !== 'off';
+  const playing = musicPlaying();
   if (playing) { const lm = AU.mode; AU.muted = true; setMusic('off'); AU.lastMode = lm; AU.master.gain.setTargetAtTime(0, AU.ctx.currentTime, 0.15); }
   else { AU.muted = false; AU.started = true; AU.master.gain.setTargetAtTime(1, AU.ctx.currentTime, 0.15); const m = AU.lastMode && AU.lastMode !== 'off' && (AU.lastMode !== 'file' || AU.el) ? AU.lastMode : 't:hanami'; setMusic(m); }
   soundBtn();
@@ -1483,9 +1483,12 @@ $('musFile').onchange = () => { const f = $('musFile').files[0]; if (!f) return;
 let musPref = 't:hanami';
 try { const sv = JSON.parse(localStorage.getItem('weirMusic') || 'null'); if (sv) { musPref = sv.mode || 'calm'; $('musVol').value = sv.vol; } } catch (e) {}
 // เริ่มเพลงบรรเลงอัตโนมัติเมื่อแตะ/คลิกหน้าเว็บครั้งแรก (ค่าเริ่มต้น) — ถ้าเคยปิดไว้จะไม่เปิดเอง
-const firstTouch = e => { removeEventListener('pointerdown', firstTouch, true); removeEventListener('keydown', firstTouch, true);
+const firstTouch = e => { removeEventListener('pointerdown', firstTouch, true); removeEventListener('keydown', firstTouch, true); removeEventListener('touchstart', firstTouch, true);
   if (e.target && e.target.closest && e.target.closest('#musicBox,#tMusic,#tSound')) return;
-  if (musPref && musPref !== 'off') setMusic('t:hanami'); };
+  if (!musicPlaying()) setMusic('t:hanami'); };
+const musicPlaying = () => !!(AU.ctx && AU.ctx.state === 'running' && AU.tel && !AU.tel.paused && !AU.muted);
+function autoMusic() { try { setMusic('t:hanami'); } catch (e) {} }   // เปิดเพลงไว้ตั้งแต่เข้าเว็บ (ถ้าเบราว์เซอร์บล็อก จะเริ่มเมื่อแตะ/คลิกครั้งแรก)
+addEventListener('touchstart', firstTouch, true);
 addEventListener('pointerdown', firstTouch, true); addEventListener('keydown', firstTouch, true);
 
 /* ---- บรรยากาศ: เวลาและสภาพอากาศ ---- */
@@ -1729,7 +1732,7 @@ async function init() {
   S.hist = []; LOG.length = 0;
   log('เริ่มจำลอง: น้ำไหลเข้า 8 ลบ.ม./วินาที บานปิด น้ำล้นสันฝายตามธรรมชาติ');
   { let a0 = 'day'; try { a0 = localStorage.getItem('weirAtm') || 'day'; } catch (e) {} setAtm(a0, true); }
-  $('loader').hidden = true; syncUI(); layoutPanels(); 
+  $('loader').hidden = true; syncUI(); layoutPanels(); autoMusic(); 
   renderer.setAnimationLoop(loop);
 }
 init().catch(e => { $('ldTh').textContent = 'เกิดข้อผิดพลาด: ' + e.message; console.error(e); });
