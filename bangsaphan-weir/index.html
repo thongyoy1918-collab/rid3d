@@ -1731,7 +1731,7 @@ async function init() {
   for (let i = 0; i < 400; i++) step(0.5 / 60 * 0 + 0.05); // ให้ระบบเข้าสู่สมดุล
   S.hist = []; LOG.length = 0;
   log('เริ่มจำลอง: น้ำไหลเข้า 8 ลบ.ม./วินาที บานปิด น้ำล้นสันฝายตามธรรมชาติ');
-  { let a0 = 'day'; try { a0 = localStorage.getItem('weirAtm') || 'day'; } catch (e) {} setAtm(a0, true); }
+  setAtm('cloudy', true);   // เปิดมาเป็นฟ้าครึ้มทุกครั้ง
   $('loader').hidden = true; syncUI(); layoutPanels(); autoMusic(); 
   renderer.setAnimationLoop(loop);
 }
