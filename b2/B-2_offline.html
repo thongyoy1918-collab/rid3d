@@ -771,7 +771,7 @@ const VIEWS=[ // ชื่อ, ตา, เป้า, fov, ชั้นที่�
 ['แปลน',[21,-.4,140],[21,0,78],38,'con gate rail',0]];
 const LAY=[['con','คอนกรีต'],['gate','บานและเหล็ก'],['rail','ราวสะพาน'],['soil','ดินและหินเรียง'],['wat','น้ำ'],['bar','เหล็กเสริม'],['lab','ป้ายชื่อ']];
 let LAB=[];const HINT='ลากเพื่อหมุน ถ่างสองนิ้วเพื่อซูม แตะชิ้นส่วนเพื่อดูชื่อ',BARC={out:[52,104,200],in:[44,154,86],add:[240,180,40],ver:[84,89,96],dis:[158,164,170]};
-const ren=new T3.WebGLRenderer({canvas:$('cv'),antialias:true,stencil:true,preserveDrawingBuffer:true});
+let ren;try{ren=new T3.WebGLRenderer({canvas:$('cv'),antialias:true,stencil:true,preserveDrawingBuffer:true})}catch(e){$('hint').textContent='เบราว์เซอร์นี้แสดงภาพ 3 มิติไม่ได้ (ไม่มี WebGL) ลองเปิดด้วย Chrome, Edge หรือ Safari รุ่นใหม่';throw e}
 ren.setClearColor(0xe6eef2);ren.localClippingEnabled=true;ren.shadowMap.enabled=true;ren.shadowMap.type=THREE.PCFSoftShadowMap;ren.shadowMap.autoUpdate=false;
 const scene=new T3.Scene(),cam=new T3.PerspectiveCamera(40,1,.3,600);
 const hemi=new T3.HemisphereLight(0xffffff,0x888877,1.6);scene.add(hemi);
