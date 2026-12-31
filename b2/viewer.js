@@ -174,7 +174,7 @@ const skyT=(()=>{const c=document.createElement('canvas');c.width=4;c.height=256
 function camera(asp,h){cam.aspect=asp;cam.fov=fov;cam.updateProjectionMatrix();
  const k=Math.max(1,1.5/asp),r=sph.r*(asp<1?Math.min(k,cur?2.4:1.75):k);
  cam.position.set(tgt.x+r*Math.cos(sph.e)*Math.cos(sph.a),tgt.y+r*Math.sin(sph.e),tgt.z+r*Math.cos(sph.e)*Math.sin(sph.a));cam.lookAt(tgt);cam.updateMatrixWorld()}
-let slice=null,only=null;const CAT=[['out','ผิวนอก / ผิวล่างฐาน'],['in','ผิวใน'],['add','เสริมพิเศษ'],['ver','เหล็กยืน'],['dis','กันร้าว / ปลอก']];
+let slice=null,only=null,rOn=0,rOk=null;const CAT=[['out','ผิวนอก / ผิวล่างฐาน'],['in','ผิวใน'],['add','เสริมพิเศษ'],['ver','เหล็กยืน'],['dis','กันร้าว / ปลอก']];
 function draw(w,h,pr,width){ren.setPixelRatio(pr);ren.setSize(w,h,false);res.value.set(w*pr,h*pr);lw.value=width;camera(w/h);px.value=2*Math.tan(cam.fov*Math.PI/360)/(h*pr);ren.render(scene,cam)}
 function labels(w,h){let s='';const box=[],hb=$('head').offsetTop+$('head').offsetHeight+16;
  if(on.bar)for(const {n,m,pts} of BAR){if(!m.n||(only&&!only.includes(m.n)))continue;let best=null,bd=1e9;for(const [a,b] of pts)for(const t of [.5,.25,.75]){const x=a.x+(b.x-a.x)*t,y=a.y+(b.y-a.y)*t,z=a.z+(b.z-a.z)*t;if(x<cutX.value.x+.05||x>cutX.value.y-.05||z>cutZ.value)continue;const q=new T3.Vector3(x,y,z),e=q.distanceTo(tgt)*.6+q.distanceTo(cam.position)*.4;if(e>=bd)continue;const p=q.project(cam);if(p.z>1||Math.abs(p.x)>.86||(1-p.y)*h/2<hb||p.y<-.72)continue;bd=e;best=p}
@@ -182,7 +182,7 @@ function labels(w,h){let s='';const box=[],hb=$('head').offsetTop+$('head').offs
  const X=(p.x+1)*w/2,Y=(1-p.y)*h/2,W=t.length*7.6;if(X<8||Y<90||X>w-8||Y>h-8)continue;
  for(const d of [34,56,78,100,122]){const ty=Y-d,tx=Math.max(8,Math.min(w-W-8,X+4));if(ty<76)break;const b=[tx,ty-15,tx+W,ty+5];if(box.some(q=>b[0]<q[2]&&b[2]>q[0]&&b[1]<q[3]&&b[3]>q[1]))continue;box.push(b);s+=`<path d="M${X} ${Y}V${ty+4}"/><circle cx="${X}" cy="${Y}" r="2.5"/><text x="${tx}" y="${ty}">${t}</text>`;break}}
  $('lab').innerHTML=s}
-function frame(){if(dirty){dirty=false;const w=$('stage').clientWidth,h=$('stage').clientHeight,pr=Math.min(devicePixelRatio||1,2);draw(w,h,pr,.45+.65*pr);labels(w,h)}requestAnimationFrame(frame)}
+function frame(){if(rOn){rTick();requestAnimationFrame(frame);return}if(dirty){dirty=false;const w=$('stage').clientWidth,h=$('stage').clientHeight,pr=Math.min(devicePixelRatio||1,2);draw(w,h,pr,.45+.65*pr);labels(w,h)}requestAnimationFrame(frame)}
 function sync(){const rl=!!real.value&&!on.bar;rv.value=rl?1:0;ren.setClearColor(on.bar?0xf6f8f9:0xe6eef2);
  {const c=slice&&on.bar?slice.map(x=>fit([x,0,80])[0]):[-999,999];cutX.value.set(...c);sA_.constant=-c[0];sB_.constant=c[1];const u=groups.bar?.userData;if(u?.sec)u.sec.visible=!!(slice&&slice[0]==20.2);}
  $('hint').innerHTML=on.bar?CAT.map(([k,t])=>`<span class="lg"><i style="background:rgb(${BARC[k]})"></i>${t}</span>`).join(''):HINT;scene.background=rl?skyT:null;sun.castShadow=rl;sun.intensity=rl?3.3:2;sun.color.set(rl?0xfff0d8:0xffffff);hemi.intensity=rl?1.25:1.6;hemi.color.set(rl?0xd5e4f2:0xffffff);hemi.groundColor.set(rl?0x6d5f49:0x888877);for(const l of allLines)l.visible=!rl;for(const e of extra)e.visible=rl;ren.shadowMap.needsUpdate=true;
@@ -216,7 +216,7 @@ cv.onpointermove=e=>{const p=P.get(e.pointerId);if(!p)return;const dx=e.clientX-
  p[0]=e.clientX;p[1]=e.clientY;dirty=true};
 cv.onpointerup=e=>{if(P.size==1&&moved<8)tap(e);P.delete(e.pointerId)};cv.onpointercancel=e=>P.delete(e.pointerId);
 cv.oncontextmenu=e=>e.preventDefault();cv.addEventListener('wheel',e=>{e.preventDefault();zoom(Math.exp(e.deltaY*.001))},{passive:false});
-addEventListener('keydown',e=>{if(/INPUT/.test(e.target.tagName))return;const k={ArrowLeft:[.1,0],ArrowRight:[-.1,0],ArrowUp:[0,.08],ArrowDown:[0,-.08]}[e.key];if(k){sph.a+=k[0];sph.e=Math.max(-.6,Math.min(1.553,sph.e+k[1]));dirty=true}});
+addEventListener('keydown',e=>{if(/INPUT|SELECT/.test(e.target.tagName))return;const k={ArrowLeft:[.1,0],ArrowRight:[-.1,0],ArrowUp:[0,.08],ArrowDown:[0,-.08]}[e.key];if(k){sph.a+=k[0];sph.e=Math.max(-.6,Math.min(1.553,sph.e+k[1]));dirty=true}});
 function tap(e){if(on.bar){const r=cv.getBoundingClientRect(),X=e.clientX-r.left,Y=e.clientY-r.top;let bd=14,nm='';const s=p=>{const q=p.clone().project(cam);return[(q.x+1)*r.width/2,(1-q.y)*r.height/2,q.z]};
   for(const {n,pts} of BAR)for(const [a,b] of pts){if((a.x+b.x)/2<cutX.value.x-.4&&Math.max(a.x,b.x)<cutX.value.x||Math.min(a.x,b.x)>cutX.value.y||Math.min(a.z,b.z)>cutZ.value)continue;const p=s(a),q=s(b);if(p[2]>1||q[2]>1)continue;const dx=q[0]-p[0],dy=q[1]-p[1],t=Math.max(0,Math.min(1,((X-p[0])*dx+(Y-p[1])*dy)/(dx*dx+dy*dy||1))),d=Math.hypot(X-p[0]-dx*t,Y-p[1]-dy*t)+(p[2]*(1-t)+q[2]*t)*2;if(d<bd){bd=d;nm=n}}
   $('name').textContent=nm;return}
@@ -247,7 +247,7 @@ function apply(keep){
  const od=built?{...D}:null,oz=ZR;D=m.D;LAB=D.LAB;ZR=[r.eN,Math.max(r.eK,r.eN+.01),r.rnk,r.eD];lvl.value.set(r.rnk-D.Z0,r.rns2-D.Z0,D.xh-.1,D.xe-.1);
  const L=Math.max(46,(D.xb-D.xa)*.62),hy=Math.max(34,D.YB*1.7);sun.target.position.set((D.xa+D.xb)/2,0,0);sun.position.copy(sun.target.position).add(new T3.Vector3(-37,74,55));Object.assign(sun.shadow.camera,{left:-L,right:L,top:hy,bottom:-hy,near:1,far:260});sun.shadow.camera.updateProjectionMatrix();
  $('lift').max=Math.round(r.H3*100);if(+$('lift').value>+$('lift').max)$('lift').value=$('lift').max;
- clear();build(m.R);barTable(m.R);road();nature();for(const k of Object.values(caps))if(k.userData.plane)k.position.x=(D.xa+D.xb)/2;
+ clear();build(m.R);barTable(m.R);road();nature();rOk=r;RR?.drop();for(const k of Object.values(caps))if(k.userData.plane)k.position.x=(D.xa+D.xb)/2;
  $('name').textContent='';if(keep&&built)sync();else view(cur);built=true}
 function barTable(R){const o=R.filter(q=>q[1]=='bar').sort((a,b)=>(a[2].n||99)-(b[2].n||99)),n=p=>{let L=0;for(let i=1;i<p.length;i++)L+=Math.hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1],p[i][2]-p[i-1][2]);return L};
  $('bars').innerHTML='<p>จำนวนและความยาวนับจากเส้นในโมเดล ยังไม่รวมระยะทาบ</p>'+o.map(([t,,m,F])=>`<div><i style="background:rgb(${m.c})"></i><span>${ESC(t)}</span><b>${F.length} เส้น<br>${F.reduce((s,p)=>s+n(p),0).toFixed(0)} ม.</b></div>`).join('')}
@@ -303,4 +303,30 @@ $('dpdf').onclick=()=>saveDw('pdf');$('ddxf').onclick=()=>saveDw('dxf');self.dwx
 const webDl={save:async({filename,data})=>{const a=document.createElement('a');a.href=URL.createObjectURL(data);a.download=filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),6e4)}};
 (self.claude?.use?self.claude.use('downloads'):Promise.resolve(webDl)).then(d=>{if(!d)return;dl=d;btn(dwSh);const b=$('save');b.hidden=false;b.onclick=async()=>{b.disabled=true;
  try{draw(1920,1080,2,2.4);const blob=await new Promise(r=>cv.toBlob(r,'image/png'));dirty=true;await d.save({filename:`อาคารอัดน้ำ_B-2_3D_${VIEWS[cur][0].replace(/ /g,'_')}.png`,data:blob})}catch(e){}b.disabled=false;dirty=true}}).catch(()=>{});
+// ---------- เรนเดอร์เสมือนจริง
+let RR=null,rMv=1,rT=0,rSave=null,rJob=0,rBlob=null,rUrl='';
+const RVW=[['ริมน้ำเหนืออาคาร',[-11,-10.5,87.6],[10,0,83.6],44],['หน้าบานระบาย',[-7.5,-3.2,86.6],[9,.2,83.8],46],['มุมสูง',[-24,-33,107],[19,0,81],38],['ท้ายอาคาร',[53,-9,86.6],[30,1,81],46,-130],['บนถนน',[17.5,-17,88.2],[14.5,3,84.8],50],['โดรน',[-34,-62,130],[20,0,80],36]];
+function rCam(i){const [,e,t,f,ro]=RVW[i];if(RR){RR.O.rot=ro||0;RR.look();rUI()}tgt.copy(V(fit(t)));fov=f;const d=V(fit(e)).sub(tgt);sph={r:d.length(),a:Math.atan2(d.z,d.x),e:Math.asin(d.y/d.length())};dirty=true}
+const rDim=()=>$('rz').value.split(',').map(Number),rSay=t=>{$('rmsg').textContent=t};
+function rTick(){if(RR.busy)return;const [W,H]=rDim(),s=$('stage'),k=Math.min(s.clientWidth/W,s.clientHeight/H),w=Math.floor(W*k),h=Math.floor(H*k),q=Math.min(Math.min(devicePixelRatio||1,1.5),1500/Math.max(w,h)),pw=Math.round(w*q),ph=Math.round(h*q);
+ if(cv.width!=pw||cv.height!=ph||cv.style.width!=w+'px'){ren.setPixelRatio(1);ren.setSize(pw,ph,false);Object.assign(cv.style,{width:w+'px',height:h+'px',left:(s.clientWidth-w)/2+'px',top:(s.clientHeight-h)/2+'px'});dirty=true}
+ if(dirty){dirty=false;rT=performance.now();RR.live(pw,ph,true);return}if(RR.wait){RR.live(pw,ph,false);return}
+ if(performance.now()-rT<220||P.size||!$('rout').hidden)return;const n0=RR.n,n=RR.live(pw,ph,false);if(n!=n0&&!rJob)rSay(n<RR.MAXN?`ภาพตัวอย่างกำลังคมขึ้น ${Math.round(n/RR.MAXN*100)}%`:'ภาพตัวอย่างพร้อม กดเรนเดอร์ภาพเพื่อสร้างไฟล์')}
+function rUI(){const O=RR.O;$('rs').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k==O.sky));$('rt').setAttribute('aria-pressed',!!O.tree);$('rd').setAttribute('aria-pressed',!!O.dof);$('rsun').value=O.rot;$('rup').value=O.up*100;$('rdn').value=O.dn*100}
+function rOpen(){if(!RR){try{RR=RENDERER({T3,ren,scene,cam,sun,hemi,GL,dress,V,groups,hitM,grasT,D:()=>D,r:()=>rOk,camera,sph:()=>sph,tgt:()=>tgt,sun0:()=>{const p=sun.position.clone(),t=sun.target.position.clone(),c={...sun.shadow.camera};return()=>{sun.position.copy(p);sun.target.position.copy(t);for(const k of ['left','right','top','bottom','near','far'])sun.shadow.camera[k]=c[k];sun.shadow.camera.updateProjectionMatrix();sun.target.updateMatrixWorld()}}})}catch(e){console.error(e);$('hint').textContent='เครื่องนี้เรนเดอร์เสมือนจริงไม่ได้';return}
+  $('rs').innerHTML=Object.entries(RR.SKY).map(([k,s])=>`<button data-k="${k}">${s.n}</button>`).join('');$('rv').innerHTML=RVW.map((v,i)=>`<button data-i="${i}">${v[0]}</button>`).join('')}
+ rSave={real:real.value,on:{...on},cur,slice,only,cut:$('cut').value,sph:{...sph},tgt:tgt.clone(),fov};const bar=on.bar||+$('cut').value;real.value=1;slice=only=null;$('cut').value=0;Object.assign(on,{con:1,gate:1,rail:1,soil:1,wat:0,bar:0,lab:0});document.body.classList.remove('side');document.body.classList.add('rend');sync();
+ rSay('กำลังจัดฉาก…');rUI();setTimeout(()=>{RR.begin();if(bar||cur==0||cur>6)rCam(0);rOn=1;dirty=true;$('rgo').focus({preventScroll:true})},30)}
+function rClose(){if(rJob){rJob=0;return}rOn=0;RR.end();document.body.classList.remove('rend');rHide();cv.style.cssText='';const s=rSave;real.value=s.real;Object.assign(on,s.on);slice=s.slice;only=s.only;$('cut').value=s.cut;sph=s.sph;tgt.copy(s.tgt);fov=s.fov;sync();$('open').setAttribute('aria-expanded',false);$('rend').focus()}
+const rHide=()=>{$('rout').hidden=true;$('rimg').removeAttribute('src');if(rUrl)URL.revokeObjectURL(rUrl);rUrl='';rBlob=null};
+$('rend').onclick=rOpen;$('rx').onclick=rClose;$('rbk').onclick=()=>{rHide();rSay('');dirty=true};
+$('rs').onclick=e=>{const b=e.target.closest('button');if(b&&!rJob){RR.O.sky=b.dataset.k;RR.look();rUI();dirty=true}};$('rv').onclick=e=>{const b=e.target.closest('button');if(b&&!rJob)rCam(+b.dataset.i)};
+$('rt').onclick=()=>{if(rJob)return;RR.O.tree^=1;RR.look();rUI();dirty=true};$('rd').onclick=()=>{if(rJob)return;RR.O.dof^=1;rUI();dirty=true};
+$('rsun').oninput=()=>{if(rJob)return;RR.O.rot=+$('rsun').value;RR.look();dirty=true};$('rup').oninput=$('rdn').oninput=()=>{if(rJob)return;RR.O.up=$('rup').value/100;RR.O.dn=$('rdn').value/100;RR.level();dirty=true};$('rz').onchange=()=>{dirty=true};
+$('rgo').onclick=async()=>{if(rJob){rJob=0;return}rHide();rSay('กำลังเตรียมภาพ…');const id=rJob=Date.now(),[W,H]=rDim(),N=+$('rq').value,bar=$('rpr').firstElementChild;$('rpr').hidden=false;bar.style.width=0;$('rgo').textContent='ยกเลิก';$('rz').disabled=$('rq').disabled=true;
+ try{const c=await RR.still(W,H,N,async(f,left)=>{bar.style.width=f*100+'%';rSay(`กำลังเรนเดอร์ ${Math.round(f*100)}% เหลือประมาณ ${left>90?Math.ceil(left/60)+' นาที':Math.ceil(left)+' วินาที'}`);await new Promise(r=>setTimeout(r,0));return rJob==id});
+  if(c){rBlob=await new Promise(r=>c.toBlob(r,'image/png'));rUrl=URL.createObjectURL(rBlob);$('rimg').src=rUrl;$('rout').hidden=false;$('rsv').disabled=!dl;rSay(`เสร็จแล้ว ${W} x ${H} พิกเซล`)}else rSay('ยกเลิกแล้ว')}catch(e){console.error(e);rSay('เรนเดอร์ไม่สำเร็จ ลองลดขนาดภาพหรือคุณภาพ')}
+ rJob=0;$('rpr').hidden=true;$('rgo').textContent='เรนเดอร์ภาพ';$('rz').disabled=$('rq').disabled=false;dirty=true};
+$('rsv').onclick=async()=>{if(!rBlob||!dl)return;try{await dl.save({filename:`อาคารอัดน้ำ_B-2_เรนเดอร์_${RR.SKY[RR.O.sky].n}.png`,data:rBlob});rSay('ส่งไฟล์ภาพแล้ว')}catch(e){rSay('ยังไม่ได้บันทึก กดอีกครั้งเพื่อลองใหม่')}};
+self.rnd={cam:rCam,get R(){return RR},open:rOpen,set:(s,t,f)=>{sph=s;tgt.copy(t);fov=f;dirty=true}};
 }
