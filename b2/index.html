@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>อาคารอัดน้ำ B-2 · โมเดล 3 มิติ และแบบก่อสร้าง</title>
+<meta name="description" content="กรอกค่าออกแบบ ดูอาคารและเหล็กเสริม 3 มิติ แล้วบันทึกแบบก่อสร้าง PDF และ DXF ได้ฟรีบนเว็บ"><meta property="og:type" content="website"><meta property="og:title" content="อาคารอัดน้ำ B-2 · โมเดล 3 มิติ และแบบก่อสร้าง"><meta property="og:description" content="กรอกค่าออกแบบ ดูอาคารและเหล็กเสริม 3 มิติ แล้วบันทึกแบบก่อสร้าง PDF และ DXF ได้ฟรีบนเว็บ"><meta property="og:image" content="https://thongyoy1918-collab.github.io/rid3d/b2/thumb.jpg"><meta property="og:url" content="https://thongyoy1918-collab.github.io/rid3d/b2/"><meta name="twitter:card" content="summary_large_image">
+<meta name="claude:search" content="โมเดล 3 มิติแบบหมุนดูได้ของอาคารอัดน้ำชนิด B-2 สลับได้ระหว่างโหมดสมจริงที่มีผิวคอนกรีต หินเรียง หญ้า น้ำ และเงา กับโหมดลายเส้น กรอกระดับน้ำ ระดับดิน ขนาดท่อ และขนาดอาคารแล้วโมเดลเปลี่ยนตาม เลือกมุมมอง ผ่ารูปตัด ยกบานระบาย เปิดปิดดิน น้ำ และเหล็กเสริม แตะชิ้นส่วนเพื่อดูชื่อ และบันทึกภาพ 4K. 3D viewer of a check structure with box culvert.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700&display=swap">
+<style>
+:root{color-scheme:light;--bg:#e6eef2;--ink:#1d2429;--line:#333;--acc:#b14e18;--pan:#fbfcfc}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Sarabun,"Loma","Noto Sans Thai",sans-serif;overflow:hidden;display:flex;flex-direction:column}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--acc);outline-offset:-3px}
+#stage{position:relative;flex:1;overflow:hidden;touch-action:none}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab}
+#head{position:absolute;left:16px;top:12px;pointer-events:none;max-width:70%}
+h1{font-size:20px;line-height:1.2;margin:0;font-weight:700}
+#head p{margin:2px 0 0;font-size:14px}
+#name{position:absolute;left:16px;bottom:12px;max-width:calc(100% - 32px);background:var(--ink);color:#fff;padding:6px 12px;border-radius:4px;pointer-events:none}
+#name:empty{display:none}
+#lab{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;font-size:13px}
+#lab text{paint-order:stroke;stroke:var(--bg);stroke-width:4px;fill:var(--ink)}#lab path{stroke:var(--ink)}
+#bar{background:var(--pan);border-top:1px solid var(--line);padding:8px 0 10px}
+.row{display:flex;gap:8px;overflow-x:auto;padding:0 12px;scrollbar-width:none}
+.row>*{flex:none}
+.row button{min-height:44px;padding:0 14px;border:1px solid #9aa4aa;background:none;border-radius:4px;white-space:nowrap}
+.row button[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+#lay{margin-top:8px}#bar{position:relative}#mode{position:absolute;left:0;bottom:100%;padding-bottom:10px}#mode button{min-width:84px}#mode button[aria-pressed=false]{background:var(--pan)}#name{bottom:66px!important}#lay button[aria-pressed=true]{background:#d3dee4;color:var(--ink);border-color:var(--ink)}
+#sl{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:4px 20px;padding:8px 14px 0}
+#sl label{font-size:14px;display:block}#sl input{width:100%;height:28px;accent-color:var(--acc);display:block;margin:0}
+#btns{position:absolute;right:12px;top:10px;display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}#btns button{min-height:44px;padding:0 14px;background:var(--pan);border:1px solid var(--line);border-radius:4px}
+#open{background:var(--ink)!important;color:#fff;font-weight:600}#open.bad{background:var(--acc)!important}
+#main{flex:1;min-height:0;display:flex}#view{flex:1;display:flex;flex-direction:column;min-height:0}
+#side{display:none;width:380px;flex:none;background:var(--pan);border-left:1px solid var(--line);overflow-y:auto;padding:0 16px 24px}.side #side{display:block}
+#side header{position:sticky;top:0;background:var(--pan);display:flex;gap:8px;align-items:center;padding:10px 0;z-index:1;border-bottom:1px solid #c5cdd1}#side h2{font-size:18px;margin:0;flex:1}#side header button{min-height:44px;padding:0 12px;border:1px solid #9aa4aa;background:none;border-radius:4px}
+#stat{margin:12px 0;padding:10px 12px;border-radius:4px;font-size:15px;background:#dfeee2;color:#143a1f}#stat.warn{background:#fbe9cf;color:#4d2c00}#stat.err{background:#f8d9d2;color:#5a1408}#stat.busy{opacity:.55}#stat ul{margin:6px 0 0;padding-left:20px}#stat p{margin:6px 0 0}
+#fields i,#dims i{font-style:normal;color:#5b666c;font-size:13px}#fields label{display:flex;flex-direction:column;justify-content:space-between;gap:4px;font-size:14px;line-height:1.35}#fields .wide{margin-bottom:8px}
+#fields input{width:100%;min-height:44px;font-size:16px;padding:0 10px;border:1px solid #87939a;border-radius:4px;background:#fff;color:var(--ink)}#fields input::placeholder{color:#68747b;opacity:1}#fields .chg input{border:2px solid var(--acc);font-weight:600}#fields input[aria-invalid=true]{background:#f8d9d2}
+details{border-top:1px solid #c5cdd1}summary{min-height:48px;display:flex;align-items:center;font-weight:600;cursor:pointer}summary::after{content:'+';margin-left:auto;font-size:22px;font-weight:400}details[open]>summary::after{content:'–'}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding-bottom:16px}
+#dims{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 16px;margin:0 0 8px}#dims div{display:flex;justify-content:space-between;gap:6px;border-bottom:1px solid #dde3e6;padding:5px 0;font-size:15px}#dims dd{margin:0;text-align:right}
+.lg{display:inline-flex;align-items:center;gap:5px;margin-right:12px;white-space:nowrap}.lg i{width:16px;height:6px;border-radius:3px;display:inline-block}
+#bars p{margin:0 0 8px;font-size:14px;color:#5b666c}#bars div{display:grid;grid-template-columns:14px 1fr auto;gap:10px;align-items:center;border-bottom:1px solid #dde3e6;padding:7px 0;font-size:15px;line-height:1.35}#bars i{width:14px;height:14px;border-radius:50%}#bars b{font-weight:600;text-align:right;font-size:14px}
+#dw{position:fixed;inset:0;z-index:20;background:var(--pan);display:flex;flex-direction:column}#dw[hidden]{display:none}#dw header{display:flex;align-items:center;gap:8px;padding:8px 14px;border-bottom:1px solid #c5cdd1}#dw h2{font-size:18px;margin:0;flex:1}
+#dw button{min-height:44px;padding:0 14px;border:1px solid #87939a;border-radius:4px;background:#fff;color:var(--ink)}#dw button:disabled{opacity:.45}#dw .p{background:var(--ink);color:#fff;font-weight:600;border-color:var(--ink)}
+#dwb{flex:1;min-height:0;display:flex}#dwl{width:340px;flex:none;overflow-y:auto;padding:12px 14px;border-right:1px solid #c5cdd1}.act{display:flex;flex-wrap:wrap;gap:8px}#dmsg{font-size:15px;line-height:1.45;margin:10px 0}#dwf label{display:block;font-size:14px;margin-bottom:10px}#dwf input{display:block;width:100%;min-height:44px;font-size:16px;padding:0 10px;margin-top:4px;border:1px solid #87939a;border-radius:4px;background:#fff;color:var(--ink)}
+#dws{display:flex;flex-direction:column;gap:4px;border-top:1px solid #c5cdd1;padding-top:10px}#dws button{text-align:left;font-size:15px;line-height:1.3;padding:6px 10px}#dws button[aria-selected=true]{background:#d5e0e6;border-color:var(--ink);font-weight:600}
+#dwp{flex:1;min-width:0;position:relative;background:#cdd5d9}#dwc{position:absolute;inset:0;overflow:auto;padding:12px}#dcv{display:block;margin:auto;background:#fff}#dwz{position:absolute;right:14px;bottom:14px;z-index:1;display:flex;gap:6px}#dwz button{width:48px;font-size:22px;padding:0}
+@media(max-width:760px){#dwb{flex-direction:column}#dwl{width:auto;max-height:56%;border-right:0;border-bottom:1px solid #c5cdd1;padding:10px 12px}#dw .act button{flex:1;padding:0 8px;font-size:15px}#dws{flex-direction:row;overflow-x:auto;padding-bottom:4px}#dws button{white-space:nowrap;flex:none}#dwc{padding:8px}#btns{gap:6px!important;flex-wrap:nowrap}#btns button{flex:1;white-space:nowrap}.dk{display:none}#btns button{padding:0 9px!important;font-size:14px!important}}
+@media(max-width:760px){#main{flex-direction:column}#side{width:auto;height:52%;border-left:0;border-top:1px solid var(--line)}.side #bar{display:none}#btns{left:10px;right:10px;justify-content:flex-start}#btns button{min-height:44px;padding:0 12px;font-size:15px}#head{top:62px;left:10px;max-width:calc(100% - 20px);background:rgba(251,252,252,.82);padding:5px 10px;border-radius:4px}h1{font-size:16px}#head p{margin:0;font-size:13px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+#dws b{display:block;flex:none;padding:10px 4px 2px;font-size:13px;font-weight:600;white-space:nowrap;align-self:center}
+</style></head><body>
+<div id="main"><div id="view"><div id="stage"><canvas id="cv" aria-label="โมเดล 3 มิติอาคารอัดน้ำ B-2"></canvas><svg id="lab"></svg>
+<div id="head"><h1>อาคารอัดน้ำ B-2</h1><p id="hint">กำลังโหลดโมเดล…</p></div>
+<div id="btns"><button id="open" aria-expanded="false" aria-controls="side"><span class="dk">กรอก</span>ค่าพารามิเตอร์</button><button id="plan" aria-haspopup="dialog">แบบก่อสร้าง</button><button id="save" hidden><span class="dk">บันทึก</span>ภาพ 4K</button></div><div id="name" role="status"></div></div>
+<div id="bar"><div class="row" id="mode"><button data-r="1">สมจริง</button><button data-r="0">ลายเส้น</button></div><div class="row" id="views"></div><div class="row" id="lay"></div>
+<div id="sl"><label><span id="cl">ผ่ารูปตัดตามยาว: ไม่ผ่า</span><input id="cut" type="range" min="0" max="100" value="0"></label>
+<label><span id="gl">ยกบานระบาย: ปิด</span><input id="lift" type="range" min="0" max="150" value="0"></label></div></div>
+</div>
+<aside id="side" aria-label="ค่าพารามิเตอร์"><header><h2>ค่าพารามิเตอร์</h2><button id="reset">คืนค่าตั้งต้น</button><button id="close">ปิด</button></header>
+<div id="stat" role="status"></div><div id="fields"></div>
+<details open><summary>ขนาดที่คำนวณได้</summary><dl id="dims"></dl></details><details><summary>รายการเหล็กเสริม</summary><div id="bars"></div></details><p style="font-size:14px;line-height:1.5;margin:18px 0 8px">ผลการออกแบบและแบบก่อสร้างใช้ประกอบเบื้องต้น ต้องให้วิศวกรตรวจสอบและลงนามก่อนใช้ก่อสร้าง<br><a href="B-2_offline.html" download>ดาวน์โหลดโปรแกรมไว้ใช้ในเครื่อง</a></p></aside></div>
+<div id="dw" role="dialog" aria-modal="true" aria-labelledby="dwt" hidden><header><h2 id="dwt">แบบก่อสร้างตามค่าที่กรอก</h2><button id="dwx">ปิด</button></header>
+<div id="dwb"><div id="dwl"><div class="act"><button id="dpdf" class="p" disabled>บันทึก PDF A3</button><button id="ddxf" disabled>บันทึก DXF<span class="dk"> (AutoCAD)</span></button></div><p id="dmsg" role="status"></p>
+<details><summary>ข้อมูลในกรอบชื่อแบบ</summary><div id="dwf"></div></details><div id="dws" role="tablist" aria-label="แผ่นแบบ"></div></div>
+<div id="dwp"><div id="dwz"><button data-z="-1" aria-label="ย่อ">–</button><button data-z="1" aria-label="ขยาย">+</button></div><div id="dwc" tabindex="0" aria-label="ภาพตัวอย่างแผ่นแบบ"><canvas id="dcv"></canvas></div></div></div></div>
+<script src="three.min.js"></script><script src="calc.js"></script><script src="geom.js"></script><script src="font.js"></script><script src="cad.js"></script><script src="sheets.js"></script><script src="viewer.js"></script></body></html>
