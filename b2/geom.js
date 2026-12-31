@@ -49,7 +49,7 @@ function make(r) {
   ok(r.rns1 > r.rnk, 'ร.น.ส.1 ต้องสูงกว่า ร.น.ก.');
   ok(r.eD - r.rnk >= .9 && r.eD >= eY, 'หลังทำนบ "ด" ต้องสูงกว่า ร.น.ก. อย่างน้อย 0.90 ม. และสูงกว่า ร.น.ส.1 + 0.50');
   ok(r.eK >= r.eN && r.eC >= r.eJ, 'ระดับด้านท้ายน้ำต้องไม่สูงกว่าด้านเหนือน้ำ');
-  ok(r.eD > r.eF + .3, 'หลังทำนบ "ด" ต้องสูงกว่ากำแพงปลายท่อ "ฉ"'); ok(r.rns2 > r.eN + .2, 'ร.น.ส.2 ต้องสูงกว่าท้องคลองท้ายน้ำ "ง"');
+  ok(r.eD > r.eF + .3, 'หลังทำนบ "ด" ต้องสูงกว่ากำแพงปลายท่อ "ฉ"'); ok(r.rns2 > r.eN + .2, 'ระดับน้ำท้ายอาคาร ต้องสูงกว่าท้องคลองท้ายน้ำ "ง"');
   ok(x5 >= r.T5 + .5, 'ทางเข้า L1 สั้นเกินไป ให้ลด L9 หรือเพิ่มลาด Z1 / ระดับ ร.น.ก.'); ok(r.L9 >= r.L8 + 1.2 && r.L8 >= .4, 'L9 ต้องยาวกว่า L8 อย่างน้อย 1.20 ม.');
   ok(r.H3 <= r.G - .35, 'ช่องท่อ G ต้องกว้างกว่าบานระบาย H3 อย่างน้อย 0.35 ม.'); ok(r.rnk - r.eC > r.H3 + .7, 'กำแพงบานเตี้ยเกินไปสำหรับบานระบาย H3'); ok(r.L4 >= 3, 'Outlet transition L4 ต้องยาวอย่างน้อย 3.00 ม.');
   ok(r.eC + r.H + r.T3 < r.eD - .3, 'หลังท่อสูงถึงหลังทำนบ'); ok(r.H1 >= r.T1 + .3, 'H1 ต้องลึกกว่าความหนาพื้น T1');
@@ -139,7 +139,7 @@ function make(r) {
     const xw = xo + (yo - yb) / tf, zw = y => J + (y - yb) / r.Z3 - ts, q = [[xw, s * yo], [xm, s * yo], [xm, s * yE]]; add('ดินใต้พื้นลาดข้าง OUTLET', 'soil', 'nat', loft(q.map(p => [...p, zb]), q.map(p => [...p, zw(Math.abs(p[1]))]))); }
   // ---------- น้ำ
   const wu = r.rnk, yW = r.B3 / 2 + (wu - r.eK) * r.Z2, xw = Math.max((wu - r.eK) * r.Z1, xs + .02), half = [[xa, 0], [xg0, 0], [xg0, yb], [x5, yb], ...oT, [xw, yo], [xw, Math.max(yW, yS + .5)], [xa, yW]], yd = r.B6 / 2 + (r.rns2 - r.eN) * r.Z3;
-  for (const s of S2) { const m = (P, z) => [[wind(P.map(([x, y]) => [x, s * y]), 1).map(p => [...p, z])]]; add(`น้ำเหนืออาคาร ร.น.ก. +${f2(wu)}`, 'wat', 'wat', m(half, wu)); add(`น้ำท้ายอาคาร ร.น.ส.2 +${f2(r.rns2)}`, 'wat', 'wat', m([[xo, 0], [xb, 0], [xb, yd], [xo, yd]], r.rns2)); }
+  for (const s of S2) { const m = (P, z) => [[wind(P.map(([x, y]) => [x, s * y]), 1).map(p => [...p, z])]]; add(`น้ำเหนืออาคาร ร.น.ก. +${f2(wu)}`, 'wat', 'wat', m(half, wu)); add(`น้ำท้ายอาคาร +${f2(r.rns2)}`, 'wat', 'wat', m([[xo, 0], [xb, 0], [xb, yd], [xo, yd]], r.rns2)); }
   // ---------- ราวสะพาน
   const rail = (n, ax, a, b, c) => { const k = Math.max(1, Math.round((b - a) / 1.45)), z = r.eD, w = (b - a - .15) / k, B = (u0, u1, d, z0, z1) => ax == 'x' ? box(u0, u1, c - d, c + d, z0, z1) : box(c - d, c + d, u0, u1, z0, z1);
     for (let i = 0; i <= k; i++) { add('เสาราว ' + n, 'rail', 'con', B(a + i * w, a + i * w + .15, .075, z, z + 1)); if (i < k) add('ราวกลาง ' + n, 'rail', 'con', B(a + i * w + .15, a + (i + 1) * w, .05, z + .45, z + .57)); } add('ราวบน ' + n, 'rail', 'con', B(a, b, .09, z + 1, z + 1.12)); };
